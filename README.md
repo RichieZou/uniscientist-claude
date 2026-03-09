@@ -89,35 +89,35 @@ The installer merges components into `~/.config/opencode/` non-destructively. It
 ### Commands
 
 | Command | Description |
-|---------|-------------|
-| `/investigate "question" [depth]` | Run the full agentic research loop. Depth: `quick` (~10 tool calls), `standard` (~30, default), `deep` (~60) |
-| `/aggregate file1 file2 ...` | Synthesize multiple reports into one — eliminates redundancy, resolves conflicts, preserves unique insights |
-| `/deep-search "topic"` | Parallel multi-query evidence search with source diversity |
-| `/verify-claim "claim"` | Decompose a claim into sub-claims, gather evidence, produce a verdict with confidence score |
+|---|---|
+| `/investigate` | Run the full agentic research loop with iterative evidence gathering. Args: `"question"` (required), `depth` (`quick`/`standard`/`deep`) |
+| `/aggregate` | Synthesize multiple reports into one comprehensive report. Args: file paths or directory |
+| `/deep-search` | Multi-query evidence search across web and academic sources. Args: `"topic"`, source type (`web`/`scholar`/`both`) |
+| `/verify-claim` | Decompose a claim into sub-claims and gather supporting/contradicting evidence. Args: `"claim"` |
 
 ### Skills
 
 | Skill | Purpose |
-|-------|---------|
-| `agentic-research` | Core research loop: hypothesis -> evidence -> abduction -> update. Includes reference docs on evidence acquisition, abductive inference, and tool strategy |
-| `report-aggregation` | Multi-report synthesis with clustering, conflict reconciliation, and complementary combination |
+|---|---|
+| `agentic-research` | Core research loop: hypothesis, evidence gathering, abductive inference, hypothesis update |
+| `report-aggregation` | Multi-report synthesis with conflict reconciliation and complementary combination |
 | `research-verification` | Structured claim verification with multi-dimensional evidence evaluation |
 
 ### Agents
 
 | Agent | Mode | Purpose |
-|-------|------|---------|
+|---|---|---|
 | `research-investigator` | subagent | Primary agent for the full research loop |
 | `report-synthesizer` | subagent | Aggregation agent for multi-report synthesis |
-| `evidence-scout` | subagent (haiku) | Lightweight parallel evidence gatherer for sub-questions |
+| `evidence-scout` | subagent (haiku) | Lightweight parallel evidence gatherer |
 
 Invoke agents with `@research-investigator`, `@report-synthesizer`, or `@evidence-scout` in OpenCode.
 
 ### Rules
 
 | File | Purpose |
-|------|---------|
-| `rules/evidence-discipline.md` | Source attribution, search-before-claim, computational verification, no hallucinated citations |
+|---|---|
+| `rules/evidence-discipline.md` | Source attribution, search-before-claim, computational verification |
 
 Loaded via `instructions` in `opencode.json`.
 

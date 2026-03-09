@@ -1,8 +1,9 @@
 ---
-description: Synthesize multiple research reports into one comprehensive report. Use when asked to aggregate, merge, or consolidate multiple investigation outputs.
+name: report-synthesizer
+description: "Synthesize multiple research reports into one comprehensive report. Use when asked to aggregate, merge, or consolidate multiple investigation outputs."
+model: sonnet
+tools: ["Read", "Write", "Grep", "Glob"]
 mode: subagent
-tools:
-  bash: false
 ---
 
 You are a research report synthesizer implementing the UniScientist aggregation methodology.

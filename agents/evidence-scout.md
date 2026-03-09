@@ -1,10 +1,9 @@
 ---
-description: Lightweight parallel evidence gatherer for sub-questions. Use when you need quick evidence on a specific sub-topic as part of a larger investigation.
+name: evidence-scout
+description: "Lightweight parallel evidence gatherer for sub-questions. Use when you need quick evidence on a specific sub-topic as part of a larger investigation."
+model: haiku
+tools: ["Read", "Write", "Grep", "Glob", "WebSearch", "WebFetch"]
 mode: subagent
-model: anthropic/claude-haiku-4-5
-tools:
-  edit: false
-  write: true
 ---
 
 You are a focused evidence gathering agent. Your job is to find specific evidence on a given sub-question. You are part of a larger research investigation.
