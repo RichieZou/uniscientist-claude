@@ -1,0 +1,10 @@
+{
+  "env": {},
+  "permissions": {
+    "allow": [],
+    "deny": []
+  },
+  "hooks": {},
+  "mcpServers": {},
+  "enabledPlugins": {}
+}
