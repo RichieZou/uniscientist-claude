@@ -1,20 +1,14 @@
 ---
-name: aggregate
-description: Synthesize multiple research reports into a single comprehensive report using UniScientist aggregation methodology. Reads report files, eliminates redundancy, reconciles conflicts, and produces a unified output.
-args:
-  - name: reports
-    description: Paths to report files (space-separated) or a directory containing reports
-    required: true
-  - name: output
-    description: Output file path for the aggregated report
-    required: false
-    default: aggregated-report.md
-tags: [Research, Aggregation, Synthesis, UniScientist]
+description: Synthesize multiple research reports into a single comprehensive report using UniScientist aggregation methodology.
+agent: build
 ---
 
 # /aggregate - Multi-Report Synthesis
 
 Synthesize multiple research reports into a single comprehensive report.
+
+Arguments:
+- `$ARGUMENTS`: Paths to report files (space-separated) or a directory containing reports. Optionally, the last argument can be a custom output path.
 
 ## Workflow
 

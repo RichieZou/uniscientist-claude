@@ -1,143 +1,209 @@
-# UniScientist-Claude
+<div align="center">
 
-> *Agentic Scientific Research for Claude Code*
+# UniScientist-OpenCode
 
-UniScientist-Claude brings the [UniScientist](https://github.com/UniPat-AI/UniScientist) research methodology to [Claude Code](https://docs.anthropic.com/en/docs/claude-code). It enables Claude to conduct deep, evidence-driven scientific investigations using **Active Evidence Integration and Model Abduction**.
+**Agentic Scientific Research for OpenCode**
 
-## What It Does
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![OpenCode](https://img.shields.io/badge/OpenCode-Plugin-blue?logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTIgMkM2LjQ4IDIgMiA2LjQ4IDIgMTJzNC40OCAxMCAxMCAxMCAxMC00LjQ4IDEwLTEwUzE3LjUyIDIgMTIgMnptMCA4YTIgMiAwIDEwMCA0IDIgMiAwIDAwMC00eiIgZmlsbD0id2hpdGUiLz48L3N2Zz4=)](https://opencode.ai)
+[![UniScientist](https://img.shields.io/badge/Based_on-UniScientist-blue)](https://github.com/UniPat-AI/UniScientist)
 
-Instead of running a local 30B model with external APIs, UniScientist-Claude teaches Claude itself to be the research agent — using its native tools (WebSearch, WebFetch, Bash) plus Zotero MCP for paper management.
+Bring [UniScientist](https://github.com/UniPat-AI/UniScientist)'s research methodology into [OpenCode](https://opencode.ai) — no local model, no API keys, just `/investigate`.
 
-**Core Research Loop:**
+</div>
+
+> **Branch note:** This is the `opencode` branch. For the Claude Code version, see the [`main` branch](https://github.com/RichieZou/uniscientist-claude/tree/main).
+
+---
+
+## Why UniScientist-OpenCode?
+
+UniScientist demonstrated that a 30B model can match frontier models on research benchmarks by formalizing scientific research as **Active Evidence Integration and Model Abduction**. But running it requires a local GPU, vLLM, and multiple API keys (Serper, Jina, OpenRouter).
+
+**UniScientist-OpenCode eliminates all of that.** It teaches your AI model to follow the same agentic research loop — using only built-in tools and optional Zotero MCP. Works with any model provider (Anthropic, OpenAI, Google, local models).
 
 ```
-State Hypothesis → Identify Evidence Gaps → Acquire Evidence (tools)
-       ↑                                              │
-       └──── Update Hypothesis via Abductive Inference ←┘
+┌─────────────────────────────────────────────────────┐
+│                                                     │
+│   State Hypothesis                                  │
+│        │                                            │
+│        ▼                                            │
+│   Identify Evidence Gaps                            │
+│        │                                            │
+│        ▼                                            │
+│   Acquire Evidence ──── WebSearch, WebFetch,        │
+│        │                Zotero, Bash+Python          │
+│        ▼                                            │
+│   Abductive Inference                               │
+│        │                                            │
+│        ▼                                            │
+│   Update Hypothesis ──► Repeat until converged      │
+│                                                     │
+└─────────────────────────────────────────────────────┘
 ```
-
-## Components
-
-| Type | Count | Items |
-|------|-------|-------|
-| Skills | 3 | `agentic-research`, `report-aggregation`, `research-verification` |
-| Commands | 4 | `/investigate`, `/aggregate`, `/deep-search`, `/verify-claim` |
-| Agents | 3 | `research-investigator`, `report-synthesizer`, `evidence-scout` |
-| Rules | 1 | `evidence-discipline` |
 
 ## Quick Start
+
+### Prerequisites
+
+- [OpenCode](https://opencode.ai) installed
+- *(Optional)* [Zotero MCP](https://github.com/Galaxy-Dawn/zotero-mcp) for paper management
 
 ### Install
 
 ```bash
-git clone https://github.com/your-org/uniscientist-claude.git /tmp/uniscientist-claude
-bash /tmp/uniscientist-claude/scripts/setup.sh
+git clone -b opencode https://github.com/RichieZou/uniscientist-claude.git /tmp/uniscientist-opencode
+bash /tmp/uniscientist-opencode/scripts/setup.sh
 ```
 
-This merges skills, commands, agents, and rules into `~/.claude/` without conflicting with existing plugins (including Claude Scholar).
-
-### Prerequisites
-
-- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) installed
-- (Optional) [Zotero MCP](https://github.com/Galaxy-Dawn/zotero-mcp) configured for paper management
-
-No additional API keys are needed — all tools are either built-in to Claude Code or provided by Zotero MCP.
+The installer merges components into `~/.config/opencode/` non-destructively. It works alongside other plugins without conflicts.
 
 ### Usage
 
 ```bash
-# Investigate a research question
-/investigate "What are the state-of-the-art methods for multi-objective neural architecture search?"
+# Deep investigation on a research question
+/investigate "Can reinforcement learning solve optimal power flow problems?"
 
-# Quick investigation
-/investigate "Current best ImageNet accuracy?" quick
+# Quick fact-finding
+/investigate "Current SOTA on ImageNet?" quick
 
-# Deep investigation
-/investigate "Can RL solve optimal power flow?" deep
+# Exhaustive deep-dive
+/investigate "What are the failure modes of RLHF?" deep
 
-# Aggregate multiple reports
+# Synthesize multiple research reports
 /aggregate report1.md report2.md report3.md
 
-# Quick evidence search
+# Focused multi-source evidence search
 /deep-search "transformer attention alternatives"
 
-# Verify a claim
+# Fact-check a specific claim
 /verify-claim "Vision transformers are more parameter-efficient than CNNs"
 ```
+
+> See [`examples/`](./examples/) for complete walkthroughs.
+
+---
+
+## Components
+
+### Commands
+
+| Command | Description |
+|---------|-------------|
+| `/investigate "question" [depth]` | Run the full agentic research loop. Depth: `quick` (~10 tool calls), `standard` (~30, default), `deep` (~60) |
+| `/aggregate file1 file2 ...` | Synthesize multiple reports into one — eliminates redundancy, resolves conflicts, preserves unique insights |
+| `/deep-search "topic"` | Parallel multi-query evidence search with source diversity |
+| `/verify-claim "claim"` | Decompose a claim into sub-claims, gather evidence, produce a verdict with confidence score |
+
+### Skills
+
+| Skill | Purpose |
+|-------|---------|
+| `agentic-research` | Core research loop: hypothesis -> evidence -> abduction -> update. Includes reference docs on evidence acquisition, abductive inference, and tool strategy |
+| `report-aggregation` | Multi-report synthesis with clustering, conflict reconciliation, and complementary combination |
+| `research-verification` | Structured claim verification with multi-dimensional evidence evaluation |
+
+### Agents
+
+| Agent | Mode | Purpose |
+|-------|------|---------|
+| `research-investigator` | subagent | Primary agent for the full research loop |
+| `report-synthesizer` | subagent | Aggregation agent for multi-report synthesis |
+| `evidence-scout` | subagent (haiku) | Lightweight parallel evidence gatherer for sub-questions |
+
+Invoke agents with `@research-investigator`, `@report-synthesizer`, or `@evidence-scout` in OpenCode.
+
+### Rules
+
+| File | Purpose |
+|------|---------|
+| `rules/evidence-discipline.md` | Source attribution, search-before-claim, computational verification, no hallucinated citations |
+
+Loaded via `instructions` in `opencode.json`.
+
+---
 
 ## How It Works
 
 ### Tool Mapping
 
-UniScientist-Claude maps UniScientist's external tool suite to Claude's native capabilities:
+UniScientist-OpenCode replaces external API dependencies with built-in capabilities:
 
-| UniScientist Tool | Claude Code Equivalent |
+| UniScientist (External APIs) | UniScientist-OpenCode (Built-in) |
 |---|---|
-| `search` (Serper API) | WebSearch (built-in) |
-| `google_scholar` (Serper API) | WebSearch + Zotero semantic search |
-| `visit` (Jina + OpenRouter) | WebFetch (built-in) |
+| `search` via Serper API | WebSearch (built-in) |
+| `google_scholar` via Serper API | WebSearch + Zotero semantic search |
+| `visit` via Jina + OpenRouter | WebFetch (built-in) |
 | `python_interpreter` | Bash with Python (built-in) |
-| — | Zotero MCP (extended capability) |
+| — | Zotero MCP (paper import, full-text, citations) |
+
+**Result**: Zero extra API keys needed.
 
 ### Investigation Depth
 
-| Depth | Tool Budget | Use When |
+| Depth | Tool Budget | Best For |
 |-------|-------------|----------|
-| `quick` | ~10 calls | Narrow questions, quick fact-finding |
+| `quick` | ~10 calls | Narrow factual questions, quick lookups |
 | `standard` | ~30 calls | Most research questions (default) |
-| `deep` | ~60 calls | Complex or controversial topics |
+| `deep` | ~60 calls | Complex, controversial, or multi-faceted topics |
 
-### Relationship to Claude Scholar
+### Differences from Claude Code Version
 
-UniScientist-Claude complements Claude Scholar — it does not replace it:
+| Aspect | Claude Code (`main`) | OpenCode (`opencode`) |
+|--------|---------------------|----------------------|
+| Config dir | `~/.claude/` | `~/.config/opencode/` |
+| Config file | `settings.json` | `opencode.json` |
+| Rules | Loaded from `rules/` automatically | Via `instructions` in `opencode.json` |
+| Agent invocation | Agent tool with `subagent_type` | `@agent-name` mention |
+| Skill frontmatter | `name`, `description`, `tags`, `version`, `author` | `name`, `description`, `license`, `compatibility`, `metadata` |
+| Command args | Claude-specific `args` YAML | `$1`, `$2`, `$ARGUMENTS` |
+| Model provider | Anthropic only | Any provider (Anthropic, OpenAI, Google, local) |
 
-```
-Claude Scholar /research-init    →  Brainstorming, gap analysis, planning
-UniScientist   /investigate      →  Deep evidence-driven investigation
-Claude Scholar /analyze-results  →  Experiment result analysis
-Claude Scholar ml-paper-writing  →  Paper writing
-```
+---
 
 ## Repository Structure
 
 ```
-uniscientist-claude/
+uniscientist-claude/ (opencode branch)
 ├── skills/
-│   ├── agentic-research/          # Core research loop methodology
+│   ├── agentic-research/             # Core research loop
 │   │   ├── SKILL.md
 │   │   └── references/
 │   │       ├── evidence-acquisition.md
 │   │       ├── abductive-inference.md
 │   │       └── tool-strategy.md
-│   ├── report-aggregation/        # Multi-report synthesis
+│   ├── report-aggregation/           # Multi-report synthesis
 │   │   ├── SKILL.md
 │   │   └── references/
 │   │       ├── clustering-strategy.md
 │   │       └── synthesis-protocol.md
-│   └── research-verification/     # Claim verification
+│   └── research-verification/        # Claim verification
 │       └── SKILL.md
 ├── commands/
-│   ├── investigate.md             # /investigate — start agentic research
-│   ├── aggregate.md               # /aggregate — synthesize reports
-│   ├── deep-search.md             # /deep-search — focused evidence search
-│   └── verify-claim.md            # /verify-claim — verify a claim
+│   ├── investigate.md
+│   ├── aggregate.md
+│   ├── deep-search.md
+│   └── verify-claim.md
 ├── agents/
-│   ├── research-investigator.md   # Full research loop agent
-│   ├── report-synthesizer.md      # Report aggregation agent
-│   └── evidence-scout.md          # Parallel evidence gatherer
+│   ├── research-investigator.md
+│   ├── report-synthesizer.md
+│   └── evidence-scout.md
 ├── rules/
-│   └── evidence-discipline.md     # Evidence standards rule
+│   └── evidence-discipline.md
+├── examples/                         # Usage walkthroughs
+│   ├── investigate-rl-opf.md
+│   ├── verify-claim-vit.md
+│   └── aggregate-reports.md
+├── opencode.json                     # OpenCode configuration
 ├── scripts/
-│   └── setup.sh                   # Installer
-├── CLAUDE.md                      # Config (appended to ~/.claude/CLAUDE.md)
-├── settings.json.template         # Settings template
+│   └── setup.sh                      # Non-destructive installer
 └── README.md
 ```
 
 ## Acknowledgments
 
 - [UniScientist](https://github.com/UniPat-AI/UniScientist) — Original research methodology and benchmarks
-- [Claude Scholar](https://github.com/Galaxy-Dawn/claude-scholar) — Plugin architecture and integration patterns
+- [OpenCode](https://opencode.ai) — Open source AI coding agent
 - [Zotero MCP](https://github.com/Galaxy-Dawn/zotero-mcp) — Academic paper management
 
 ## License

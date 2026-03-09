@@ -1,24 +1,16 @@
 ---
-name: investigate
 description: Launch an agentic research investigation using UniScientist methodology. Iteratively gathers evidence, derives results, and updates hypotheses to answer a research question.
-args:
-  - name: question
-    description: The research question or problem to investigate
-    required: true
-  - name: depth
-    description: Investigation depth (quick/standard/deep)
-    required: false
-    default: standard
-  - name: zotero
-    description: Enable Zotero integration for paper management (yes/no)
-    required: false
-    default: "yes"
-tags: [Research, Investigation, Evidence, UniScientist]
+agent: build
 ---
 
 # /investigate - Agentic Research Investigation
 
-Launch a deep, evidence-driven investigation of the research question "$question" using the UniScientist methodology with depth "$depth".
+Launch a deep, evidence-driven investigation of the research question "$1" using the UniScientist methodology with depth "$2" (default: standard).
+
+Arguments:
+- `$1`: The research question or problem to investigate (required)
+- `$2`: Investigation depth — quick, standard, or deep (optional, default: standard)
+- `$3`: Zotero integration — yes or no (optional, default: yes)
 
 ## Workflow
 

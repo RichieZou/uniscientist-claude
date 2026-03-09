@@ -1,9 +1,12 @@
 ---
-name: Research Verification
-description: This skill should be used when the user asks to "verify a claim", "fact-check research findings", "validate a hypothesis", "check if this is true", or mentions needing evidence to support or refute a specific statement. Provides a focused verification workflow using web search and academic sources.
-version: 1.0.0
-author: UniScientist-Claude
-tags: [Research, Verification, Fact-Checking, Evidence, UniScientist]
+name: research-verification
+description: Verify a specific claim by gathering supporting and contradicting evidence. Use when asked to "verify a claim", "fact-check", "validate a hypothesis", or "check if this is true". Provides structured verification with confidence scoring.
+license: MIT
+compatibility: opencode
+metadata:
+  author: UniScientist-Claude
+  version: "1.0.0"
+  workflow: research
 ---
 
 # Research Verification

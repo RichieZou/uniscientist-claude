@@ -1,9 +1,12 @@
 ---
-name: Report Aggregation
-description: This skill should be used when the user asks to "aggregate research reports", "synthesize multiple investigations", "merge research findings", "consolidate reports", "combine research outputs", or mentions integrating multiple research reports into one. Implements UniScientist's report aggregation methodology for synthesizing N independent research reports into a single comprehensive report.
-version: 1.0.0
-author: UniScientist-Claude
-tags: [Research, Aggregation, Synthesis, UniScientist]
+name: report-aggregation
+description: Synthesize multiple research reports into one comprehensive report. Use when asked to "aggregate reports", "synthesize investigations", "merge findings", "consolidate reports", or "combine research outputs". Implements UniScientist report aggregation methodology.
+license: MIT
+compatibility: opencode
+metadata:
+  author: UniScientist-Claude
+  version: "1.0.0"
+  workflow: research
 ---
 
 # Report Aggregation

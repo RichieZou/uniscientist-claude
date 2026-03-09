@@ -1,20 +1,15 @@
 ---
-name: deep-search
-description: Perform a focused, multi-query evidence search across web and academic sources with structured output. A lighter alternative to /investigate when you need evidence but not a full research report.
-args:
-  - name: topic
-    description: Search topic or question
-    required: true
-  - name: sources
-    description: Source types to search (web/scholar/both)
-    required: false
-    default: both
-tags: [Research, Search, Evidence, UniScientist]
+description: Perform a focused, multi-query evidence search across web and academic sources with structured output.
+agent: build
 ---
 
 # /deep-search - Focused Evidence Search
 
-Perform a deep, multi-angle search on "$topic" using $sources sources.
+Perform a deep, multi-angle search on "$1" using $2 sources (default: both).
+
+Arguments:
+- `$1`: Search topic or question (required)
+- `$2`: Source types — web, scholar, or both (optional, default: both)
 
 ## Workflow
 

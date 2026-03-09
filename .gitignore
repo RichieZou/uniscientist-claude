@@ -15,4 +15,6 @@ outputs/
 .env
 .env.*
 
-CLAUDE.md
+# Claude Code specific (not used on this branch)
+/CLAUDE.md
+/settings.json.template

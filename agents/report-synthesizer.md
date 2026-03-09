@@ -1,22 +1,8 @@
 ---
-name: report-synthesizer
-description: Use this agent when the user asks to "aggregate reports", "synthesize research findings", "merge multiple investigations", "consolidate research outputs", or "combine reports into one". This agent combines multiple independent research reports into a single comprehensive report. Examples:
-
-  <example>
-  Context: User has multiple investigation reports on the same topic
-  user: "I have three investigation reports on quantum error correction. Merge them into one."
-  assistant: "I'll use the report-synthesizer agent to integrate all three reports, eliminating redundancy, reconciling conflicts, and combining complementary approaches into a single comprehensive report."
-  </example>
-
-  <example>
-  Context: User ran /investigate multiple times with different depths
-  user: "Aggregate my quick and deep investigation reports on RL for power systems"
-  assistant: "I'll deploy the report-synthesizer agent to synthesize both reports, preserving the deep investigation's detail while incorporating any unique findings from the quick investigation."
-  </example>
-
-model: inherit
-color: purple
-tools: ["Read", "Write", "Grep", "Glob", "TodoWrite"]
+description: Synthesize multiple research reports into one comprehensive report. Use when asked to aggregate, merge, or consolidate multiple investigation outputs.
+mode: subagent
+tools:
+  bash: false
 ---
 
 You are a research report synthesizer implementing the UniScientist aggregation methodology.

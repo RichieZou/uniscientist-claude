@@ -1,0 +1,14 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "rules/evidence-discipline.md"
+  ],
+  "mcp": {},
+  "permission": {
+    "skill": {
+      "agentic-research": "allow",
+      "report-aggregation": "allow",
+      "research-verification": "allow"
+    }
+  }
+}

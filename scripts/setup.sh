@@ -2,13 +2,13 @@
 set -euo pipefail
 
 # ============================================================
-# UniScientist-Claude Installer
+# UniScientist-OpenCode Installer
 # ============================================================
-# Merges UniScientist-Claude components into ~/.claude/
-# without conflicting with Claude Scholar or other plugins.
+# Merges UniScientist-OpenCode components into ~/.config/opencode/
+# without conflicting with other plugins.
 # ============================================================
 
-CLAUDE_DIR="$HOME/.claude"
+OPENCODE_DIR="$HOME/.config/opencode"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SRC_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
@@ -20,18 +20,10 @@ check_deps() {
     command -v node >/dev/null || error "Node.js is required. Install it first."
 }
 
-check_claude_dir() {
-    if [ ! -d "$CLAUDE_DIR" ]; then
-        warn "~/.claude/ not found. Creating it."
-        mkdir -p "$CLAUDE_DIR"
-    fi
-}
-
-check_claude_scholar() {
-    if [ -f "$CLAUDE_DIR/CLAUDE.md" ]; then
-        info "Existing CLAUDE.md detected. Will append UniScientist-Claude section."
-    else
-        info "No existing CLAUDE.md found. Will create one."
+check_opencode_dir() {
+    if [ ! -d "$OPENCODE_DIR" ]; then
+        warn "~/.config/opencode/ not found. Creating it."
+        mkdir -p "$OPENCODE_DIR"
     fi
 }
 
@@ -39,8 +31,8 @@ check_claude_scholar() {
 copy_components() {
     for comp in skills commands agents rules; do
         if [ -d "$SRC_DIR/$comp" ]; then
-            mkdir -p "$CLAUDE_DIR/$comp"
-            cp -r "$SRC_DIR/$comp/." "$CLAUDE_DIR/$comp/"
+            mkdir -p "$OPENCODE_DIR/$comp"
+            cp -r "$SRC_DIR/$comp/." "$OPENCODE_DIR/$comp/"
             local count
             count=$(find "$SRC_DIR/$comp" -type f -name "*.md" | wc -l | tr -d ' ')
             info "Merged $comp/ ($count files)"
@@ -48,69 +40,58 @@ copy_components() {
     done
 }
 
-# Append CLAUDE.md content (idempotent)
-append_claude_md() {
-    local src_md="$SRC_DIR/CLAUDE.md"
-    local target_md="$CLAUDE_DIR/CLAUDE.md"
+# Merge opencode.json config (additive only, never overwrite)
+merge_config() {
+    local src_config="$SRC_DIR/opencode.json"
+    local target_config="$OPENCODE_DIR/opencode.json"
 
-    [ -f "$src_md" ] || return 0
+    [ -f "$src_config" ] || return 0
 
-    # Create target if it doesn't exist
-    [ -f "$target_md" ] || touch "$target_md"
-
-    # Check if already appended
-    if grep -q "## UniScientist-Claude" "$target_md" 2>/dev/null; then
-        info "UniScientist-Claude section already exists in CLAUDE.md. Updating..."
-        # Remove old section and re-append
-        node -e "
-            const fs = require('fs');
-            let content = fs.readFileSync('$target_md', 'utf8');
-            const marker = '## UniScientist-Claude';
-            const idx = content.indexOf(marker);
-            if (idx !== -1) content = content.substring(0, idx).trimEnd();
-            const appendix = fs.readFileSync('$src_md', 'utf8');
-            fs.writeFileSync('$target_md', content + '\n\n---\n\n' + appendix + '\n');
-        "
-    else
-        # Append with separator
-        {
-            echo ""
-            echo "---"
-            echo ""
-            cat "$src_md"
-        } >> "$target_md"
+    if [ ! -f "$target_config" ]; then
+        cp "$src_config" "$target_config"
+        info "Created opencode.json"
+        return 0
     fi
-    info "Appended UniScientist-Claude section to CLAUDE.md"
-}
-
-# Merge settings.json (additive only, never overwrite)
-merge_settings() {
-    local template="$SRC_DIR/settings.json.template"
-    local target="$CLAUDE_DIR/settings.json"
-
-    [ -f "$template" ] || return 0
-    [ -f "$target" ]   || return 0
 
     # Backup
-    cp "$target" "${target}.bak"
+    cp "$target_config" "${target_config}.bak"
 
     node -e "
         const fs = require('fs');
-        const existing = JSON.parse(fs.readFileSync('$target', 'utf8'));
-        const template = JSON.parse(fs.readFileSync('$template', 'utf8'));
-        // Only add new entries, never overwrite existing
-        for (const section of ['mcpServers', 'enabledPlugins']) {
-            if (template[section] && Object.keys(template[section]).length > 0) {
-                existing[section] = existing[section] || {};
-                for (const [k, v] of Object.entries(template[section])) {
-                    if (!existing[section][k]) existing[section][k] = v;
+        const existing = JSON.parse(fs.readFileSync('$target_config', 'utf8'));
+        const template = JSON.parse(fs.readFileSync('$src_config', 'utf8'));
+
+        // Merge instructions (add new entries, avoid duplicates)
+        if (template.instructions) {
+            existing.instructions = existing.instructions || [];
+            for (const inst of template.instructions) {
+                if (!existing.instructions.includes(inst)) {
+                    existing.instructions.push(inst);
                 }
             }
         }
-        fs.writeFileSync('$target', JSON.stringify(existing, null, 2) + '\n');
-    " || warn "Settings merge skipped (no new entries to add)."
 
-    info "Settings check complete."
+        // Merge MCP servers (only add new entries)
+        if (template.mcp && Object.keys(template.mcp).length > 0) {
+            existing.mcp = existing.mcp || {};
+            for (const [k, v] of Object.entries(template.mcp)) {
+                if (!existing.mcp[k]) existing.mcp[k] = v;
+            }
+        }
+
+        // Merge skill permissions (only add new entries)
+        if (template.permission?.skill) {
+            existing.permission = existing.permission || {};
+            existing.permission.skill = existing.permission.skill || {};
+            for (const [k, v] of Object.entries(template.permission.skill)) {
+                if (!existing.permission.skill[k]) existing.permission.skill[k] = v;
+            }
+        }
+
+        fs.writeFileSync('$target_config', JSON.stringify(existing, null, 2) + '\n');
+    " || warn "Config merge skipped (no new entries to add)."
+
+    info "Config merge complete."
 }
 
 # Verify installation
@@ -118,21 +99,21 @@ verify() {
     local ok=true
 
     for skill in agentic-research report-aggregation research-verification; do
-        if [ ! -f "$CLAUDE_DIR/skills/$skill/SKILL.md" ]; then
+        if [ ! -f "$OPENCODE_DIR/skills/$skill/SKILL.md" ]; then
             warn "Missing skill: $skill"
             ok=false
         fi
     done
 
     for cmd in investigate aggregate deep-search verify-claim; do
-        if [ ! -f "$CLAUDE_DIR/commands/$cmd.md" ]; then
+        if [ ! -f "$OPENCODE_DIR/commands/$cmd.md" ]; then
             warn "Missing command: $cmd"
             ok=false
         fi
     done
 
     for agent in research-investigator report-synthesizer evidence-scout; do
-        if [ ! -f "$CLAUDE_DIR/agents/$agent.md" ]; then
+        if [ ! -f "$OPENCODE_DIR/agents/$agent.md" ]; then
             warn "Missing agent: $agent"
             ok=false
         fi
@@ -148,26 +129,24 @@ verify() {
 main() {
     echo ""
     echo "======================================"
-    echo "  UniScientist-Claude Installer"
+    echo "  UniScientist-OpenCode Installer"
     echo "======================================"
     echo ""
 
     check_deps
-    check_claude_dir
-    check_claude_scholar
+    check_opencode_dir
 
     info "Installing from: $SRC_DIR"
     echo ""
 
     copy_components
-    append_claude_md
-    merge_settings
+    merge_config
 
     echo ""
     verify
 
     echo ""
-    info "Installation complete! Restart Claude Code to activate."
+    info "Installation complete! Restart OpenCode to activate."
     echo ""
     info "New commands available:"
     info "  /investigate <question>  — Start agentic research"

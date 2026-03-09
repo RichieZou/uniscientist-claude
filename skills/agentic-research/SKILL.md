@@ -1,9 +1,12 @@
 ---
-name: Agentic Research
-description: This skill should be used when the user asks to "investigate a research question", "conduct deep research", "solve a scientific problem", "gather evidence for a hypothesis", "do agentic research", "run UniScientist", or mentions using evidence-driven investigation methodology. Implements the Active Evidence Integration and Model Abduction framework for iterative, tool-intensive scientific research.
-version: 1.0.0
-author: UniScientist-Claude
-tags: [Research, Investigation, Evidence, Abduction, UniScientist]
+name: agentic-research
+description: Investigate a research question with iterative evidence gathering and abductive inference. Use when asked to "investigate", "conduct deep research", "solve a scientific problem", "gather evidence", or "run UniScientist". Implements Active Evidence Integration and Model Abduction.
+license: MIT
+compatibility: opencode
+metadata:
+  author: UniScientist-Claude
+  version: "1.0.0"
+  workflow: research
 ---
 
 # Agentic Research

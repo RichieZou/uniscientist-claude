@@ -1,16 +1,14 @@
 ---
-name: verify-claim
-description: Verify a specific claim or hypothesis by gathering supporting and contradicting evidence from web and academic sources. Produces a structured verdict with confidence assessment.
-args:
-  - name: claim
-    description: The claim or hypothesis to verify
-    required: true
-tags: [Research, Verification, Evidence, UniScientist]
+description: Verify a specific claim by gathering supporting and contradicting evidence from web and academic sources.
+agent: build
 ---
 
 # /verify-claim - Claim Verification
 
-Verify the claim: "$claim"
+Verify the claim: "$1"
+
+Arguments:
+- `$1`: The claim or hypothesis to verify (required)
 
 ## Workflow
 
