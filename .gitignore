@@ -16,3 +16,4 @@ outputs/
 .env.*
 
 CLAUDE.md
+/.claude
